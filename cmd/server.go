@@ -109,6 +109,7 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 	{
 		// Public routes
 		authhandler.RegisterPublicRoutes(api, authHandler)
+		bookhandler.RegisterPublicRoutes(api, bookHandler) // Public book endpoints
 
 		// Protected routes
 		protected := api.Group("")
@@ -116,7 +117,7 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 		{
 			authhandler.RegisterProtectedRoutes(protected, authHandler)
 			userhandler.RegisterRoutes(protected, userHandler)
-			bookhandler.RegisterRoutes(protected, bookHandler)
+			bookhandler.RegisterProtectedRoutes(protected, bookHandler) // Protected book endpoints
 			ideahandler.RegisterRoutes(protected, ideaHandler)
 			reviewhandler.RegisterRoutes(protected, reviewHandler)
 			donationhandler.RegisterRoutes(protected, donationHandler)

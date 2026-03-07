@@ -308,11 +308,19 @@ func (h *Handler) BatchCreate(c *gin.Context) {
 	})
 }
 
-func RegisterRoutes(r *gin.RouterGroup, h *Handler) {
+// RegisterPublicRoutes registers public book endpoints (no authentication required)
+func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
 	books := r.Group("/books")
 	{
-		books.GET("", h.List)
-		books.GET("/:id", h.GetByID)
+		books.GET("", h.List)       // GET /api/v1/books - List all books
+		books.GET("/:id", h.GetByID) // GET /api/v1/books/:id - Get book by ID
+	}
+}
+
+// RegisterProtectedRoutes registers protected book endpoints (authentication required)
+func RegisterProtectedRoutes(r *gin.RouterGroup, h *Handler) {
+	books := r.Group("/books")
+	{
 		books.POST("", h.Create)
 		books.PATCH("/:id", h.Update)
 		books.DELETE("/:id", h.Delete)
