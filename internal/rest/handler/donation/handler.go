@@ -60,12 +60,17 @@ func (h *Handler) Create(c *gin.Context) {
 }
 
 func (h *Handler) List(c *gin.Context) {
-	donations, err := h.donationSvc.List(c.Request.Context(), 50, 0)
+	// Parse pagination params
+	page, limit, offset := response.ParsePaginationParams(c)
+
+	donations, total, err := h.donationSvc.List(c.Request.Context(), limit, offset)
 	if err != nil {
 		response.Error(c, err)
 		return
 	}
-	response.Success(c, donations)
+	
+	pagination := response.BuildPagination(total, page, limit)
+	response.SuccessWithPagination(c, "donations retrieved successfully", donations, pagination)
 }
 
 func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
