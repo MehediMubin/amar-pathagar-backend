@@ -79,8 +79,11 @@ func (h *Handler) GetByBook(c *gin.Context) {
 	response.Success(c, reviews)
 }
 
-func RegisterRoutes(r *gin.RouterGroup, h *Handler) {
-	r.POST("/reviews", h.Create)
+func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
 	r.GET("/users/:id/reviews", h.GetByUser)
 	r.GET("/books/:id/reviews", h.GetByBook)
+}
+
+func RegisterProtectedRoutes(r *gin.RouterGroup, h *Handler) {
+	r.POST("/reviews", h.Create)
 }
