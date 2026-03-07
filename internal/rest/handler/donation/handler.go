@@ -72,6 +72,6 @@ func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
 	r.GET("/donations", h.List)
 }
 
-func RegisterPrivateRoutes(r *gin.RouterGroup, h *Handler) {
+func RegisterProtectedRoutes(r *gin.RouterGroup, h *Handler) {
 	r.POST("/donations", h.Create)
 }

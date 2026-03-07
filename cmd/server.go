@@ -119,11 +119,11 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 		protected.Use(middleware.AuthMiddleware(authSvc, log))
 		{
 			authhandler.RegisterProtectedRoutes(protected, authHandler)
-			userhandler.RegisterPrivateRoutes(protected, userHandler)
+			userhandler.RegisterProtectedRoutes(protected, userHandler)
 			bookhandler.RegisterProtectedRoutes(protected, bookHandler)
 			ideahandler.RegisterRoutes(protected, ideaHandler)
 			reviewhandler.RegisterProtectedRoutes(protected, reviewHandler)
-			donationhandler.RegisterPrivateRoutes(protected, donationHandler)
+			donationhandler.RegisterProtectedRoutes(protected, donationHandler)
 			bookmarkhandler.RegisterRoutes(protected, bookmarkHandler)
 			notificationhandler.RegisterRoutes(protected, notificationHandler)
 			handoverhandler.RegisterRoutes(protected, handoverHandler)
