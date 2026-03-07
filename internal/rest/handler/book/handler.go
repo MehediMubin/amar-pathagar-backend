@@ -312,8 +312,9 @@ func (h *Handler) BatchCreate(c *gin.Context) {
 func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
 	books := r.Group("/books")
 	{
-		books.GET("", h.List)       // GET /api/v1/books - List all books
-		books.GET("/:id", h.GetByID) // GET /api/v1/books/:id - Get book by ID
+		books.GET("", h.List)
+		books.GET("/:id", h.GetByID)
+		books.GET("/:id/requested", h.CheckBookRequested)
 	}
 }
 
@@ -326,7 +327,6 @@ func RegisterProtectedRoutes(r *gin.RouterGroup, h *Handler) {
 		books.DELETE("/:id", h.Delete)
 		books.POST("/:id/request", h.RequestBook)
 		books.DELETE("/:id/request", h.CancelRequest)
-		books.GET("/:id/requested", h.CheckBookRequested)
 		books.POST("/:id/return", h.ReturnBook)
 		books.POST("/batch", h.BatchCreate)
 	}
