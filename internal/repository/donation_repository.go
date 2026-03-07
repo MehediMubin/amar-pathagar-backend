@@ -28,12 +28,19 @@ func (r *DonationRepository) Create(ctx context.Context, d *domain.Donation) err
 	return err
 }
 
-func (r *DonationRepository) List(ctx context.Context, limit, offset int) ([]*domain.Donation, error) {
+func (r *DonationRepository) List(ctx context.Context, limit, offset int) ([]*domain.Donation, int64, error) {
+	// Get total count
+	var total int64
+	countQuery := `SELECT COUNT(*) FROM donations WHERE is_public = true`
+	if err := r.db.QueryRowContext(ctx, countQuery).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	query := `SELECT id, donor_id, donation_type, book_id, amount, currency, message, is_public, created_at
 	          FROM donations WHERE is_public = true ORDER BY created_at DESC LIMIT $1 OFFSET $2`
 	rows, err := r.db.QueryContext(ctx, query, limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -44,11 +51,11 @@ func (r *DonationRepository) List(ctx context.Context, limit, offset int) ([]*do
 		var amount sql.NullFloat64
 		err := rows.Scan(&d.ID, &d.DonorID, &d.DonationType, &bookID, &amount, &d.Currency, &d.Message, &d.IsPublic, &d.CreatedAt)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		d.BookID = stringPtr(bookID)
 		d.Amount = float64Ptr(amount)
 		donations = append(donations, d)
 	}
-	return donations, nil
+	return donations, total, nil
 }
