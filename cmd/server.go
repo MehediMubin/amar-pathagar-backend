@@ -109,6 +109,7 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 	{
 		// Public routes
 		authhandler.RegisterPublicRoutes(api, authHandler)
+		userhandler.RegisterPublicRoutes(api, userHandler)
 		bookhandler.RegisterPublicRoutes(api, bookHandler)
 		reviewhandler.RegisterPublicRoutes(api, reviewHandler)
 		donationhandler.RegisterPublicRoutes(api, donationHandler)
@@ -118,7 +119,7 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 		protected.Use(middleware.AuthMiddleware(authSvc, log))
 		{
 			authhandler.RegisterProtectedRoutes(protected, authHandler)
-			userhandler.RegisterRoutes(protected, userHandler)
+			userhandler.RegisterPrivateRoutes(protected, userHandler)
 			bookhandler.RegisterProtectedRoutes(protected, bookHandler)
 			ideahandler.RegisterRoutes(protected, ideaHandler)
 			reviewhandler.RegisterProtectedRoutes(protected, reviewHandler)

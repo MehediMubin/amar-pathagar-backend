@@ -90,9 +90,12 @@ func (h *Handler) GetLeaderboard(c *gin.Context) {
 	response.Success(c, users)
 }
 
-func RegisterRoutes(r *gin.RouterGroup, h *Handler) {
+func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
+	r.GET("/leaderboard", h.GetLeaderboard)
+}
+
+func RegisterPrivateRoutes(r *gin.RouterGroup, h *Handler) {
 	r.GET("/users/:id/profile", h.GetProfile)
 	r.PUT("/users/profile", h.UpdateProfile)
 	r.POST("/users/interests", h.AddInterests)
-	r.GET("/leaderboard", h.GetLeaderboard)
 }
