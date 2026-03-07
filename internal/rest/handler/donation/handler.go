@@ -68,7 +68,10 @@ func (h *Handler) List(c *gin.Context) {
 	response.Success(c, donations)
 }
 
-func RegisterRoutes(r *gin.RouterGroup, h *Handler) {
-	r.POST("/donations", h.Create)
+func RegisterPublicRoutes(r *gin.RouterGroup, h *Handler) {
 	r.GET("/donations", h.List)
+}
+
+func RegisterPrivateRoutes(r *gin.RouterGroup, h *Handler) {
+	r.POST("/donations", h.Create)
 }
