@@ -47,11 +47,11 @@ func (s *service) Create(ctx context.Context, donation *domain.Donation) (*domai
 	return donation, nil
 }
 
-func (s *service) List(ctx context.Context, limit, offset int) ([]*domain.Donation, error) {
-	donations, err := s.donationRepo.List(ctx, limit, offset)
+func (s *service) List(ctx context.Context, limit, offset int) ([]*domain.Donation, int64, error) {
+	donations, total, err := s.donationRepo.List(ctx, limit, offset)
 	if err != nil {
 		s.log.Error("failed to list donations", zap.Error(err))
-		return nil, err
+		return nil, 0, err
 	}
-	return donations, nil
+	return donations, total, nil
 }
