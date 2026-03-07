@@ -204,6 +204,42 @@ func (r *BookRepository) FindRequestByBookAndUser(ctx context.Context, bookID, u
 	return req, nil
 }
 
+func (r *BookRepository) FindPendingRequestByBookID(ctx context.Context, bookID string) (*domain.BookRequest, error) {
+	query := `
+		SELECT id, book_id, user_id, status, priority_score,
+		       interest_match_score, distance_km, requested_at, processed_at, due_date
+		FROM book_requests
+		WHERE book_id = $1 AND status = 'pending'
+		LIMIT 1
+	`
+	req := &domain.BookRequest{}
+	var distanceKm sql.NullFloat64
+	var processedAt, dueDate sql.NullTime
+
+	err := r.db.QueryRowContext(ctx, query, bookID).Scan(
+		&req.ID, &req.BookID, &req.UserID, &req.Status, &req.PriorityScore,
+		&req.InterestMatchScore, &distanceKm, &req.RequestedAt, &processedAt, &dueDate,
+	)
+	if err == sql.ErrNoRows {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	if distanceKm.Valid {
+		req.DistanceKm = &distanceKm.Float64
+	}
+	if processedAt.Valid {
+		req.ProcessedAt = &processedAt.Time
+	}
+	if dueDate.Valid {
+		req.DueDate = &dueDate.Time
+	}
+
+	return req, nil
+}
+
 func (r *BookRepository) CancelRequest(ctx context.Context, bookID, userID string) error {
 	query := `DELETE FROM book_requests WHERE book_id = $1 AND user_id = $2 AND status = 'pending'`
 	result, err := r.db.ExecContext(ctx, query, bookID, userID)
