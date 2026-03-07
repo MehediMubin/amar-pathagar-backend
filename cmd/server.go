@@ -103,7 +103,7 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 	api := router.Group("/api/v1")
 	{
 		// Health check
-		router.GET("/health", func(c *gin.Context) {
+		api.GET("/health", func(c *gin.Context) {
 			c.JSON(http.StatusOK, gin.H{"status": "ok"})
 		})
 		// Public routes
