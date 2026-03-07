@@ -96,7 +96,7 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 
 	// Swagger documentation
 	router.GET("/swagger", swaggerhandler.ServeSwaggerUI)
-	router.GET("/swagger/swagger.yaml", swaggerhandler.ServeSwaggerYAML)
+	router.GET("/docs/swagger.yaml", swaggerhandler.ServeSwaggerYAML)
 	log.Info("📚 API documentation available at http://localhost:" + cfg.Server.Port + "/swagger")
 
 	// API routes
