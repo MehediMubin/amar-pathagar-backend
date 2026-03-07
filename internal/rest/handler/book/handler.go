@@ -87,16 +87,31 @@ func (h *Handler) GetByID(c *gin.Context) {
 func (h *Handler) List(c *gin.Context) {
 	search := c.Query("search")
 	status := c.Query("status")
+	
+	// Parse pagination params
+	page, limit, offset := response.ParsePaginationParams(c)
 
 	var books []*domain.Book
+	var total int64
 	var err error
 
 	if search != "" {
-		books, err = h.bookSvc.Search(c.Request.Context(), search, 50, 0)
+		books, total, err = h.bookSvc.Search(c.Request.Context(), search, limit, offset)
 	} else if status != "" {
-		books, err = h.bookSvc.List(c.Request.Context(), 50, 0) // Will filter in frontend for now
+		books, total, err = h.bookSvc.List(c.Request.Context(), limit, offset)
+		// Filter by status if provided
+		if err == nil {
+			filtered := []*domain.Book{}
+			for _, book := range books {
+				if string(book.Status) == status {
+					filtered = append(filtered, book)
+				}
+			}
+			books = filtered
+			total = int64(len(books)) // Update total for filtered results
+		}
 	} else {
-		books, err = h.bookSvc.List(c.Request.Context(), 50, 0)
+		books, total, err = h.bookSvc.List(c.Request.Context(), limit, offset)
 	}
 
 	if err != nil {
@@ -104,18 +119,8 @@ func (h *Handler) List(c *gin.Context) {
 		return
 	}
 
-	// Filter by status if provided
-	if status != "" && search == "" {
-		filtered := []*domain.Book{}
-		for _, book := range books {
-			if string(book.Status) == status {
-				filtered = append(filtered, book)
-			}
-		}
-		books = filtered
-	}
-
-	response.Success(c, books)
+	pagination := response.BuildPagination(total, page, limit)
+	response.SuccessWithPagination(c, "books retrieved successfully", books, pagination)
 }
 
 func (h *Handler) Update(c *gin.Context) {
