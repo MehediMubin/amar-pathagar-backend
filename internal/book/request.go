@@ -59,8 +59,8 @@ func (s *service) GetUserRequests(ctx context.Context, userID string) ([]*domain
 	return requests, nil
 }
 
-func (s *service) CheckBookRequested(ctx context.Context, bookID, userID string) (bool, error) {
-	request, err := s.bookRepo.FindRequestByBookAndUser(ctx, bookID, userID)
+func (s *service) CheckBookRequested(ctx context.Context, bookID string) (bool, error) {
+	request, err := s.bookRepo.FindPendingRequestByBookID(ctx, bookID)
 	if err != nil {
 		return false, err
 	}

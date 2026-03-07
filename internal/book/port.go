@@ -16,7 +16,7 @@ type Service interface {
 	Delete(ctx context.Context, id string) error
 	RequestBook(ctx context.Context, bookID, userID string) (*domain.BookRequest, error)
 	GetUserRequests(ctx context.Context, userID string) ([]*domain.BookRequest, error)
-	CheckBookRequested(ctx context.Context, bookID, userID string) (bool, error)
+	CheckBookRequested(ctx context.Context, bookID string) (bool, error)
 	CancelRequest(ctx context.Context, bookID, userID string) error
 	ReturnBook(ctx context.Context, bookID, userID string) error
 	GetReadingHistory(ctx context.Context, userID string) ([]*domain.ReadingHistory, error)
@@ -35,6 +35,7 @@ type BookRepo interface {
 	CreateRequest(ctx context.Context, request *domain.BookRequest) error
 	FindRequestsByUserID(ctx context.Context, userID string) ([]*domain.BookRequest, error)
 	FindRequestByBookAndUser(ctx context.Context, bookID, userID string) (*domain.BookRequest, error)
+	FindPendingRequestByBookID(ctx context.Context, bookID string) (*domain.BookRequest, error)
 	CancelRequest(ctx context.Context, bookID, userID string) error
 	ReturnBook(ctx context.Context, bookID string) error
 	CompleteReadingHistory(ctx context.Context, bookID, userID string) error

@@ -183,9 +183,8 @@ func (h *Handler) GetUserRequests(c *gin.Context) {
 
 func (h *Handler) CheckBookRequested(c *gin.Context) {
 	id := c.Param("id")
-	userID := middleware.GetUserID(c)
 
-	requested, err := h.bookSvc.CheckBookRequested(c.Request.Context(), id, userID)
+	requested, err := h.bookSvc.CheckBookRequested(c.Request.Context(), id)
 	if err != nil {
 		response.Error(c, err)
 		return
