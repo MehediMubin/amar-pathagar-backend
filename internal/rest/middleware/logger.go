@@ -10,6 +10,12 @@ import (
 // RequestLogger logs HTTP requests
 func RequestLogger(log *zap.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		// Skip logging for health check
+		if c.Request.Method == "GET" && c.Request.URL.Path == "/api/v1/health" {
+			c.Next()
+			return
+		}
+
 		start := time.Now()
 		path := c.Request.URL.Path
 		query := c.Request.URL.RawQuery

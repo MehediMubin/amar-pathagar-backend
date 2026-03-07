@@ -94,19 +94,18 @@ func run(ctx context.Context, cfg *config.Config, log *zap.Logger) error {
 	router.Use(middleware.RequestLogger(log))
 	router.Use(middleware.CORS())
 
-	// Health check
-	router.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok"})
-	})
-
 	// Swagger documentation
-	router.GET("/docs", swaggerhandler.ServeSwaggerUI)
-	router.GET("/docs/swagger.yaml", swaggerhandler.ServeSwaggerYAML)
-	log.Info("📚 API documentation available at http://localhost:" + cfg.Server.Port + "/docs")
+	router.GET("/swagger", swaggerhandler.ServeSwaggerUI)
+	router.GET("/swagger/swagger.yaml", swaggerhandler.ServeSwaggerYAML)
+	log.Info("📚 API documentation available at http://localhost:" + cfg.Server.Port + "/swagger")
 
 	// API routes
 	api := router.Group("/api/v1")
 	{
+		// Health check
+		router.GET("/health", func(c *gin.Context) {
+			c.JSON(http.StatusOK, gin.H{"status": "ok"})
+		})
 		// Public routes
 		authhandler.RegisterPublicRoutes(api, authHandler)
 		userhandler.RegisterPublicRoutes(api, userHandler)

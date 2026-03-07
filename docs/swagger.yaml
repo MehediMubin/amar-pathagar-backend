@@ -13,10 +13,10 @@ info:
     name: MIT
 
 servers:
-  - url: http://localhost:8080/api/v1
-    description: Development server
-  - url: https://api.amarpathagar.com/api/v1
+  - url: https://api.amarpathagar.com
     description: Production server
+  - url: http://localhost:8080
+    description: Development server
 
 tags:
   - name: Authentication
