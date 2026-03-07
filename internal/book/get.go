@@ -17,26 +17,26 @@ func (s *service) GetByID(ctx context.Context, id string) (*domain.Book, error) 
 	return book, nil
 }
 
-func (s *service) List(ctx context.Context, limit, offset int) ([]*domain.Book, error) {
-	books, err := s.bookRepo.List(ctx, limit, offset)
+func (s *service) List(ctx context.Context, limit, offset int) ([]*domain.Book, int64, error) {
+	books, total, err := s.bookRepo.List(ctx, limit, offset)
 	if err != nil {
 		s.log.Error("failed to list books", zap.Error(err))
-		return nil, err
+		return nil, 0, err
 	}
 
-	return books, nil
+	return books, total, nil
 }
 
-func (s *service) Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, error) {
+func (s *service) Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, int64, error) {
 	if query == "" {
 		return s.bookRepo.List(ctx, limit, offset)
 	}
 
-	books, err := s.bookRepo.Search(ctx, query, limit, offset)
+	books, total, err := s.bookRepo.Search(ctx, query, limit, offset)
 	if err != nil {
 		s.log.Error("failed to search books", zap.String("query", query), zap.Error(err))
-		return nil, err
+		return nil, 0, err
 	}
 
-	return books, nil
+	return books, total, nil
 }
