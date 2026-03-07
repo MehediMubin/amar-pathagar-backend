@@ -1,6 +1,6 @@
 module github.com/yourusername/online-library
 
-go 1.24.0
+go 1.26.1
 
 require (
 	github.com/gin-contrib/cors v1.5.0
