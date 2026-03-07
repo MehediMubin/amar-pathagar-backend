@@ -58,7 +58,14 @@ func (r *BookRepository) FindByID(ctx context.Context, id string) (*domain.Book,
 	return b, err
 }
 
-func (r *BookRepository) List(ctx context.Context, limit, offset int) ([]*domain.Book, error) {
+func (r *BookRepository) List(ctx context.Context, limit, offset int) ([]*domain.Book, int64, error) {
+	// Get total count
+	var total int64
+	countQuery := `SELECT COUNT(*) FROM books`
+	if err := r.db.QueryRowContext(ctx, countQuery).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	query := `
 		SELECT id, title, author, current_holder_id, COALESCE(cover_url, ''), COALESCE(category, ''),
 		       status, COALESCE(average_rating, 0), created_by, donated_by, created_at
@@ -68,7 +75,7 @@ func (r *BookRepository) List(ctx context.Context, limit, offset int) ([]*domain
 	`
 	rows, err := r.db.QueryContext(ctx, query, limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -79,13 +86,13 @@ func (r *BookRepository) List(ctx context.Context, limit, offset int) ([]*domain
 		err := rows.Scan(&b.ID, &b.Title, &b.Author, &b.CurrentHolderID, &b.CoverURL, &b.Category,
 			&b.Status, &b.AverageRating, &createdBy, &donatedBy, &b.CreatedAt)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		b.CreatedBy = stringPtr(createdBy)
 		b.DonatedBy = stringPtr(donatedBy)
 		books = append(books, b)
 	}
-	return books, nil
+	return books, total, nil
 }
 
 func (r *BookRepository) Update(ctx context.Context, id string, b *domain.Book) error {
@@ -259,7 +266,19 @@ func (r *BookRepository) CancelRequest(ctx context.Context, bookID, userID strin
 	return nil
 }
 
-func (r *BookRepository) Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, error) {
+func (r *BookRepository) Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, int64, error) {
+	// Get total count with same filter
+	var total int64
+	countQuery := `
+		SELECT COUNT(*)
+		FROM books
+		WHERE title ILIKE $1 OR author ILIKE $1 OR category ILIKE $1
+		   OR $1 = ANY(tags) OR $1 = ANY(topics)
+	`
+	if err := r.db.QueryRowContext(ctx, countQuery, "%"+query+"%").Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	searchQuery := `
 		SELECT id, title, author, COALESCE(cover_url, ''), COALESCE(category, ''),
 		       status, COALESCE(average_rating, 0), created_at
@@ -271,7 +290,7 @@ func (r *BookRepository) Search(ctx context.Context, query string, limit, offset
 	`
 	rows, err := r.db.QueryContext(ctx, searchQuery, "%"+query+"%", limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -281,14 +300,21 @@ func (r *BookRepository) Search(ctx context.Context, query string, limit, offset
 		err := rows.Scan(&b.ID, &b.Title, &b.Author, &b.CoverURL, &b.Category,
 			&b.Status, &b.AverageRating, &b.CreatedAt)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		books = append(books, b)
 	}
-	return books, nil
+	return books, total, nil
 }
 
-func (r *BookRepository) FilterByStatus(ctx context.Context, status string, limit, offset int) ([]*domain.Book, error) {
+func (r *BookRepository) FilterByStatus(ctx context.Context, status string, limit, offset int) ([]*domain.Book, int64, error) {
+	// Get total count with same filter
+	var total int64
+	countQuery := `SELECT COUNT(*) FROM books WHERE status = $1`
+	if err := r.db.QueryRowContext(ctx, countQuery, status).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
 	query := `
 		SELECT id, title, author, COALESCE(cover_url, ''), COALESCE(category, ''),
 		       status, COALESCE(average_rating, 0), created_at
@@ -299,7 +325,7 @@ func (r *BookRepository) FilterByStatus(ctx context.Context, status string, limi
 	`
 	rows, err := r.db.QueryContext(ctx, query, status, limit, offset)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -309,11 +335,11 @@ func (r *BookRepository) FilterByStatus(ctx context.Context, status string, limi
 		err := rows.Scan(&b.ID, &b.Title, &b.Author, &b.CoverURL, &b.Category,
 			&b.Status, &b.AverageRating, &b.CreatedAt)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		books = append(books, b)
 	}
-	return books, nil
+	return books, total, nil
 }
 
 func (r *BookRepository) ReturnBook(ctx context.Context, bookID string) error {
