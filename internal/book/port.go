@@ -10,8 +10,8 @@ import (
 type Service interface {
 	Create(ctx context.Context, book *domain.Book) (*domain.Book, error)
 	GetByID(ctx context.Context, id string) (*domain.Book, error)
-	List(ctx context.Context, limit, offset int) ([]*domain.Book, error)
-	Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, error)
+	List(ctx context.Context, limit, offset int) ([]*domain.Book, int64, error)
+	Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, int64, error)
 	Update(ctx context.Context, id string, book *domain.Book) (*domain.Book, error)
 	Delete(ctx context.Context, id string) error
 	RequestBook(ctx context.Context, bookID, userID string) (*domain.BookRequest, error)
@@ -27,9 +27,9 @@ type Service interface {
 type BookRepo interface {
 	Create(ctx context.Context, book *domain.Book) error
 	FindByID(ctx context.Context, id string) (*domain.Book, error)
-	List(ctx context.Context, limit, offset int) ([]*domain.Book, error)
-	Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, error)
-	FilterByStatus(ctx context.Context, status string, limit, offset int) ([]*domain.Book, error)
+	List(ctx context.Context, limit, offset int) ([]*domain.Book, int64, error)
+	Search(ctx context.Context, query string, limit, offset int) ([]*domain.Book, int64, error)
+	FilterByStatus(ctx context.Context, status string, limit, offset int) ([]*domain.Book, int64, error)
 	Update(ctx context.Context, id string, book *domain.Book) error
 	Delete(ctx context.Context, id string) error
 	CreateRequest(ctx context.Context, request *domain.BookRequest) error
