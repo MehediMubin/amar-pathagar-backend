@@ -8,12 +8,12 @@ import (
 
 type Service interface {
 	Create(ctx context.Context, donation *domain.Donation) (*domain.Donation, error)
-	List(ctx context.Context, limit, offset int) ([]*domain.Donation, error)
+	List(ctx context.Context, limit, offset int) ([]*domain.Donation, int64, error)
 }
 
 type DonationRepo interface {
 	Create(ctx context.Context, donation *domain.Donation) error
-	List(ctx context.Context, limit, offset int) ([]*domain.Donation, error)
+	List(ctx context.Context, limit, offset int) ([]*domain.Donation, int64, error)
 }
 
 type SuccessScoreSvc interface {
